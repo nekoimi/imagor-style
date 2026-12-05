@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: imagor_style
+    ports:
+    - 5432:5432
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d imagor_style
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    command: ["server", "--config", "config/config.prod.yaml"]
+    profiles:
+    - full
+    image: imagor-style:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+    - 8080:8080
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://localhost:8080/health
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AUTO_MIGRATE: ${AUTO_MIGRATE:-false}
+      DATABASE_HOST: postgres
+      DATABASE_PORT: '5432'
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: imagor_style
+      DATABASE_SSLMODE: disable
+      TZ: Asia/Shanghai
+      JWT_SECRET: dev-change-me-in-production
+volumes:
+  pgdata: null

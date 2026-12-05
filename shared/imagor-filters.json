@@ -1,0 +1,1060 @@
+[
+  {
+    "name": "background_color",
+    "label": "透明背景色",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "color",
+        "label": "颜色",
+        "type": "color",
+        "default": "white",
+        "required": true
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "fill",
+    "label": "画布填充",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "color",
+        "label": "填充颜色 / auto / blur / none",
+        "type": "color",
+        "default": "white",
+        "required": true
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "blur",
+    "label": "高斯模糊",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "amount",
+        "label": "高斯模糊",
+        "type": "number",
+        "default": "5",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "sharpen",
+    "label": "锐化",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "amount",
+        "label": "锐化",
+        "type": "number",
+        "default": "1",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "brightness",
+    "label": "亮度",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "amount",
+        "label": "亮度",
+        "type": "number",
+        "default": "10",
+        "required": true,
+        "min": -100,
+        "max": 100
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "contrast",
+    "label": "对比度",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "amount",
+        "label": "对比度",
+        "type": "number",
+        "default": "10",
+        "required": true,
+        "min": -100,
+        "max": 100
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "saturation",
+    "label": "饱和度",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "amount",
+        "label": "饱和度",
+        "type": "number",
+        "default": "10",
+        "required": true,
+        "min": -100,
+        "max": 100
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "hue",
+    "label": "色相旋转",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "amount",
+        "label": "色相旋转",
+        "type": "number",
+        "default": "90",
+        "required": true,
+        "min": -360,
+        "max": 360
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "pixelate",
+    "label": "像素化",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "amount",
+        "label": "像素化",
+        "type": "number",
+        "default": "10",
+        "required": true,
+        "min": 1,
+        "max": 8192
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "rotate",
+    "label": "旋转",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "amount",
+        "label": "旋转",
+        "type": "number",
+        "default": "90",
+        "required": true,
+        "min": -360,
+        "max": 360
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "grayscale",
+    "label": "灰度",
+    "category": "画面效果",
+    "args": [],
+    "hint": ""
+  },
+  {
+    "name": "invert",
+    "label": "反色",
+    "category": "画面效果",
+    "args": [],
+    "hint": ""
+  },
+  {
+    "name": "round_corner",
+    "label": "圆角",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "rx",
+        "label": "水平半径",
+        "type": "number",
+        "default": "20",
+        "required": true,
+        "min": 0,
+        "max": 8192
+      },
+      {
+        "key": "ry",
+        "label": "垂直半径（省略沿用水平半径）",
+        "type": "number",
+        "default": "",
+        "required": false,
+        "min": 0,
+        "max": 8192
+      },
+      {
+        "key": "color",
+        "label": "背景色（可选）",
+        "type": "color",
+        "default": "",
+        "required": false
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "rgb",
+    "label": "RGB 通道调整",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "r",
+        "label": "R",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "key": "g",
+        "label": "G",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "key": "b",
+        "label": "B",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": -100,
+        "max": 100
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "modulate",
+    "label": "亮度 / 饱和度 / 色相",
+    "category": "画面效果",
+    "args": [
+      {
+        "key": "brightness",
+        "label": "亮度",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "key": "saturation",
+        "label": "饱和度",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "key": "hue",
+        "label": "色相",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": -360,
+        "max": 360
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "crop",
+    "label": "缩放后裁剪",
+    "category": "尺寸裁剪",
+    "args": [
+      {
+        "key": "left",
+        "label": "左坐标",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": 0,
+        "max": 100000
+      },
+      {
+        "key": "top",
+        "label": "上坐标",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": 0,
+        "max": 100000
+      },
+      {
+        "key": "width",
+        "label": "宽度",
+        "type": "number",
+        "default": "100",
+        "required": true,
+        "min": 1e-06,
+        "max": 100000
+      },
+      {
+        "key": "height",
+        "label": "高度",
+        "type": "number",
+        "default": "100",
+        "required": true,
+        "min": 1e-06,
+        "max": 100000
+      }
+    ],
+    "hint": "0 到 1 之间的小数为比例，其余为像素。"
+  },
+  {
+    "name": "focal",
+    "label": "焦点 / 焦点区域",
+    "category": "尺寸裁剪",
+    "args": [
+      {
+        "key": "region",
+        "label": "X,Y 或 AxB:CxD",
+        "type": "focal",
+        "default": "0.5,0.5",
+        "required": true
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "proportion",
+    "label": "百分比缩放",
+    "category": "尺寸裁剪",
+    "args": [
+      {
+        "key": "percentage",
+        "label": "缩放百分比",
+        "type": "number",
+        "default": "50",
+        "required": true,
+        "min": 1e-06,
+        "max": 100
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "padding",
+    "label": "滤镜留白",
+    "category": "尺寸裁剪",
+    "args": [
+      {
+        "key": "color",
+        "label": "背景色",
+        "type": "color",
+        "default": "white",
+        "required": true
+      },
+      {
+        "key": "left",
+        "label": "左",
+        "type": "number",
+        "default": "10",
+        "required": true,
+        "min": 0,
+        "max": 8192
+      },
+      {
+        "key": "top",
+        "label": "上（可选）",
+        "type": "number",
+        "default": "",
+        "required": false,
+        "min": 0,
+        "max": 8192
+      },
+      {
+        "key": "right",
+        "label": "右（可选）",
+        "type": "number",
+        "default": "",
+        "required": false,
+        "min": 0,
+        "max": 8192
+      },
+      {
+        "key": "bottom",
+        "label": "下（可选）",
+        "type": "number",
+        "default": "",
+        "required": false,
+        "min": 0,
+        "max": 8192
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "trim",
+    "label": "滤镜去边",
+    "category": "尺寸裁剪",
+    "args": [
+      {
+        "key": "tolerance",
+        "label": "容差",
+        "type": "number",
+        "default": "10",
+        "required": true,
+        "min": 0,
+        "max": 255
+      },
+      {
+        "key": "corner",
+        "label": "参考角",
+        "type": "select",
+        "default": "top-left",
+        "required": false,
+        "options": [
+          "top-left",
+          "bottom-right"
+        ]
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "upscale",
+    "label": "允许放大",
+    "category": "尺寸裁剪",
+    "args": [],
+    "hint": ""
+  },
+  {
+    "name": "no_upscale",
+    "label": "禁止放大",
+    "category": "尺寸裁剪",
+    "args": [],
+    "hint": ""
+  },
+  {
+    "name": "orient",
+    "label": "缩放前旋转",
+    "category": "尺寸裁剪",
+    "args": [
+      {
+        "key": "angle",
+        "label": "角度",
+        "type": "select",
+        "default": "90",
+        "required": true,
+        "options": [
+          "0",
+          "90",
+          "180",
+          "270"
+        ]
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "format",
+    "label": "输出格式",
+    "category": "编码输出",
+    "args": [
+      {
+        "key": "format",
+        "label": "格式",
+        "type": "select",
+        "default": "webp",
+        "required": true,
+        "options": [
+          "jpeg",
+          "png",
+          "gif",
+          "webp",
+          "avif",
+          "heif",
+          "jxl",
+          "tiff",
+          "jp2",
+          "svg"
+        ]
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "quality",
+    "label": "编码质量",
+    "category": "编码输出",
+    "args": [
+      {
+        "key": "quality",
+        "label": "质量",
+        "type": "number",
+        "default": "80",
+        "required": true,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "hint": "PNG 不使用此质量参数。"
+  },
+  {
+    "name": "lossless",
+    "label": "无损编码",
+    "category": "编码输出",
+    "args": [],
+    "hint": ""
+  },
+  {
+    "name": "max_bytes",
+    "label": "目标文件大小",
+    "category": "编码输出",
+    "args": [
+      {
+        "key": "bytes",
+        "label": "目标字节数",
+        "type": "number",
+        "default": "102400",
+        "required": true,
+        "min": 1,
+        "max": 33554432
+      }
+    ],
+    "hint": "通过降低编码质量尝试满足目标体积。"
+  },
+  {
+    "name": "max_frames",
+    "label": "最大帧数",
+    "category": "动图文档",
+    "args": [
+      {
+        "key": "frames",
+        "label": "帧数",
+        "type": "number",
+        "default": "100",
+        "required": true,
+        "min": 1,
+        "max": 10000
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "page",
+    "label": "选择页 / 帧",
+    "category": "动图文档",
+    "args": [
+      {
+        "key": "page",
+        "label": "页 / 帧号（从 1 开始）",
+        "type": "number",
+        "default": "1",
+        "required": true,
+        "min": 1,
+        "max": 10000
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "dpi",
+    "label": "PDF / SVG 渲染 DPI",
+    "category": "动图文档",
+    "args": [
+      {
+        "key": "dpi",
+        "label": "DPI",
+        "type": "number",
+        "default": "72",
+        "required": true,
+        "min": 1,
+        "max": 2400
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "strip_exif",
+    "label": "移除 EXIF",
+    "category": "色彩元数据",
+    "args": [],
+    "hint": ""
+  },
+  {
+    "name": "strip_icc",
+    "label": "移除 ICC",
+    "category": "色彩元数据",
+    "args": [],
+    "hint": ""
+  },
+  {
+    "name": "to_colorspace",
+    "label": "转换色彩空间",
+    "category": "色彩元数据",
+    "args": [
+      {
+        "key": "profile",
+        "label": "目标色彩空间",
+        "type": "select",
+        "default": "srgb",
+        "required": true,
+        "options": [
+          "srgb",
+          "p3",
+          "cmyk"
+        ]
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "blurhash",
+    "label": "BlurHash",
+    "category": "色彩元数据",
+    "args": [
+      {
+        "key": "x",
+        "label": "水平分量",
+        "type": "number",
+        "default": "4",
+        "required": true,
+        "min": 1,
+        "max": 9
+      },
+      {
+        "key": "y",
+        "label": "垂直分量",
+        "type": "number",
+        "default": "3",
+        "required": true,
+        "min": 1,
+        "max": 9
+      }
+    ],
+    "hint": "需要选择元数据 JSON 输出。"
+  },
+  {
+    "name": "thumbhash",
+    "label": "ThumbHash",
+    "category": "色彩元数据",
+    "args": [],
+    "hint": "需要选择元数据 JSON 输出。"
+  },
+  {
+    "name": "avgcolor",
+    "label": "平均色",
+    "category": "色彩元数据",
+    "args": [],
+    "hint": "需要选择元数据 JSON 输出。"
+  },
+  {
+    "name": "watermark",
+    "label": "图片水印",
+    "category": "水印合成",
+    "args": [
+      {
+        "key": "url",
+        "label": "水印完整 URL",
+        "type": "url",
+        "default": "https://assets.example.com/logo.png",
+        "required": true
+      },
+      {
+        "key": "x",
+        "label": "横向位置",
+        "type": "position",
+        "default": "right",
+        "required": true
+      },
+      {
+        "key": "y",
+        "label": "纵向位置",
+        "type": "position",
+        "default": "bottom",
+        "required": true
+      },
+      {
+        "key": "alpha",
+        "label": "透明度（0 不透明，100 全透明）",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "width",
+        "label": "相对宽度 %（可选）",
+        "type": "number",
+        "default": "",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "height",
+        "label": "相对高度 %（可选）",
+        "type": "number",
+        "default": "",
+        "required": false,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "hint": "水印 URL 必须位于全局 fetch 白名单内；支持 repeat 平铺。"
+  },
+  {
+    "name": "image",
+    "label": "图片叠加",
+    "category": "水印合成",
+    "args": [
+      {
+        "key": "url",
+        "label": "叠加图完整 URL 或 color:颜色",
+        "type": "image",
+        "default": "https://assets.example.com/overlay.png",
+        "required": true
+      },
+      {
+        "key": "x",
+        "label": "横向位置",
+        "type": "position",
+        "default": "0",
+        "required": true
+      },
+      {
+        "key": "y",
+        "label": "纵向位置",
+        "type": "position",
+        "default": "0",
+        "required": true
+      },
+      {
+        "key": "alpha",
+        "label": "透明度",
+        "type": "number",
+        "default": "0",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "blend",
+        "label": "混合模式",
+        "type": "select",
+        "default": "normal",
+        "required": false,
+        "options": [
+          "normal",
+          "multiply",
+          "screen",
+          "overlay",
+          "darken",
+          "lighten",
+          "color-dodge",
+          "color-burn",
+          "hard-light",
+          "soft-light",
+          "difference",
+          "exclusion",
+          "add",
+          "mask",
+          "mask-out"
+        ]
+      }
+    ],
+    "hint": "可展开独立的叠加图处理参数；所有远程图都经过签名回源和白名单校验。"
+  },
+  {
+    "name": "text",
+    "label": "文字水印",
+    "category": "水印合成",
+    "args": [
+      {
+        "key": "text",
+        "label": "文字",
+        "type": "text",
+        "default": "示例文字",
+        "required": true
+      },
+      {
+        "key": "x",
+        "label": "横向位置",
+        "type": "position",
+        "default": "20",
+        "required": true
+      },
+      {
+        "key": "y",
+        "label": "纵向位置",
+        "type": "position",
+        "default": "20",
+        "required": true
+      },
+      {
+        "key": "font",
+        "label": "字体",
+        "type": "text",
+        "default": "sans-bold-24",
+        "required": false
+      },
+      {
+        "key": "color",
+        "label": "文字颜色",
+        "type": "color",
+        "default": "white",
+        "required": false
+      },
+      {
+        "key": "alpha",
+        "label": "透明度",
+        "type": "number",
+        "default": "0",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "blend",
+        "label": "混合模式",
+        "type": "select",
+        "default": "normal",
+        "required": false,
+        "options": [
+          "normal",
+          "multiply",
+          "screen",
+          "overlay",
+          "darken",
+          "lighten",
+          "color-dodge",
+          "color-burn",
+          "hard-light",
+          "soft-light",
+          "difference",
+          "exclusion",
+          "add",
+          "mask",
+          "mask-out"
+        ]
+      },
+      {
+        "key": "width",
+        "label": "换行宽度（像素 / 80p / full-20）",
+        "type": "dimension",
+        "default": "",
+        "required": false
+      },
+      {
+        "key": "align",
+        "label": "文字对齐",
+        "type": "select",
+        "default": "low",
+        "required": false,
+        "options": [
+          "low",
+          "centre",
+          "high",
+          "center",
+          "right"
+        ]
+      },
+      {
+        "key": "justify",
+        "label": "两端对齐",
+        "type": "select",
+        "default": "false",
+        "required": false,
+        "options": [
+          "true",
+          "false",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "key": "wrap",
+        "label": "换行方式",
+        "type": "select",
+        "default": "word",
+        "required": false,
+        "options": [
+          "word",
+          "char",
+          "wordchar",
+          "none"
+        ]
+      },
+      {
+        "key": "spacing",
+        "label": "行间距",
+        "type": "number",
+        "default": "0",
+        "required": false,
+        "min": -1000,
+        "max": 1000
+      },
+      {
+        "key": "dpi",
+        "label": "字体 DPI",
+        "type": "number",
+        "default": "72",
+        "required": false,
+        "min": 1,
+        "max": 2400
+      }
+    ],
+    "hint": "中文字体需要安装在 imagor 容器中。"
+  },
+  {
+    "name": "redact",
+    "label": "矩形检测区域打码",
+    "category": "智能检测",
+    "args": [
+      {
+        "key": "mode",
+        "label": "模式（blur / pixelate / 颜色）",
+        "type": "color",
+        "default": "blur",
+        "required": false
+      },
+      {
+        "key": "strength",
+        "label": "强度（可选）",
+        "type": "number",
+        "default": "",
+        "required": false,
+        "min": 0,
+        "max": 1000
+      }
+    ],
+    "hint": "需要 imagor 检测插件。"
+  },
+  {
+    "name": "redact_oval",
+    "label": "椭圆检测区域打码",
+    "category": "智能检测",
+    "args": [
+      {
+        "key": "mode",
+        "label": "模式（blur / pixelate / 颜色）",
+        "type": "color",
+        "default": "blur",
+        "required": false
+      },
+      {
+        "key": "strength",
+        "label": "强度（可选）",
+        "type": "number",
+        "default": "",
+        "required": false,
+        "min": 0,
+        "max": 1000
+      }
+    ],
+    "hint": "需要 imagor 检测插件。"
+  },
+  {
+    "name": "draw_detections",
+    "label": "绘制检测框",
+    "category": "智能检测",
+    "args": [],
+    "hint": "需要 imagor 检测插件；未配置时不生效。"
+  },
+  {
+    "name": "attachment",
+    "label": "下载附件",
+    "category": "响应控制",
+    "args": [
+      {
+        "key": "filename",
+        "label": "下载文件名",
+        "type": "text",
+        "default": "image.jpg",
+        "required": false
+      }
+    ],
+    "hint": ""
+  },
+  {
+    "name": "expire",
+    "label": "链接截止时间",
+    "category": "响应控制",
+    "args": [
+      {
+        "key": "timestamp",
+        "label": "Unix 毫秒时间戳",
+        "type": "number",
+        "default": "",
+        "required": true,
+        "min": 1,
+        "max": 9999999999999
+      }
+    ],
+    "hint": "截止后网关拒绝请求。"
+  },
+  {
+    "name": "max_age",
+    "label": "上游缓存时长",
+    "category": "响应控制",
+    "args": [
+      {
+        "key": "seconds",
+        "label": "秒数",
+        "type": "number",
+        "default": "0",
+        "required": true,
+        "min": 0,
+        "max": 31536000
+      }
+    ],
+    "hint": "传给 imagor；公开稳定链接仍强制重新校验，不允许缓存覆盖发布更新。"
+  },
+  {
+    "name": "preview",
+    "label": "跳过 imagor 结果存储",
+    "category": "响应控制",
+    "args": [],
+    "hint": ""
+  },
+  {
+    "name": "raw",
+    "label": "返回未处理原图",
+    "category": "响应控制",
+    "args": [],
+    "hint": "跳过图像变换；网关仍执行来源校验，仅返回图像内容。"
+  },
+  {
+    "name": "lang",
+    "label": "语言提示",
+    "category": "响应控制",
+    "args": [
+      {
+        "key": "language",
+        "label": "Accept-Language",
+        "type": "text",
+        "default": "zh-CN",
+        "required": true
+      }
+    ],
+    "hint": ""
+  }
+]

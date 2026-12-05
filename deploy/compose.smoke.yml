@@ -1,0 +1,12 @@
+# Isolated deployment tests: deterministic origin, no public image URL dependency.
+services:
+  app:
+    environment:
+      GATEWAY_ALLOW_PRIVATE_SOURCES: "true"
+    depends_on:
+      origin:
+        condition: service_started
+  origin:
+    image: nginx:1.28-alpine
+    volumes:
+      - ./deploy/testdata:/usr/share/nginx/html:ro

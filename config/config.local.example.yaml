@@ -1,0 +1,18 @@
+# Copy to config.local.yaml, generate your own JWT/imagor secrets, then:
+# go run ./cmd/server --config config/config.local.yaml
+server:
+  host: "127.0.0.1"
+  mode: debug
+  port: "8080"
+database:
+  driver: sqlite
+  path: data/imagor-style.db
+  auto_migrate: true
+jwt:
+  secret: replace-with-your-random-jwt-secret
+gateway:
+  enabled: true
+  imagor_url: "http://localhost:8000"
+  imagor_secret: replace-with-your-imagor-secret
+  source_base_url: "http://host.docker.internal:8080"
+  public_url: "http://127.0.0.1:8080"

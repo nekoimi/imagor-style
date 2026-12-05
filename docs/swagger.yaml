@@ -1,0 +1,583 @@
+basePath: /v1
+definitions:
+  auth.AuthResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/auth.UserInfo'
+    type: object
+  auth.LoginRequest:
+    properties:
+      account:
+        maxLength: 100
+        type: string
+      email:
+        maxLength: 100
+        type: string
+      password:
+        type: string
+    required:
+    - password
+    type: object
+  auth.UserInfo:
+    properties:
+      created_at:
+        $ref: '#/definitions/timeutil.LocalTime'
+      email:
+        type: string
+      id:
+        type: string
+      username:
+        type: string
+    type: object
+  config.CropRegion:
+    properties:
+      bottom:
+        type: number
+      left:
+        type: number
+      right:
+        type: number
+      top:
+        type: number
+    type: object
+  config.GatewayStyle:
+    properties:
+      crop:
+        $ref: '#/definitions/config.CropRegion'
+      filters:
+        items:
+          $ref: '#/definitions/config.ImageFilter'
+        type: array
+      fit:
+        type: string
+      format:
+        type: string
+      h_align:
+        type: string
+      h_flip:
+        type: boolean
+      height:
+        type: integer
+      height_expression:
+        type: string
+      output:
+        type: string
+      padding:
+        $ref: '#/definitions/config.ImagePadding'
+      position:
+        type: string
+      quality:
+        type: integer
+      source_color:
+        type: string
+      trim:
+        type: boolean
+      trim_by:
+        type: string
+      trim_tolerance:
+        type: integer
+      v_align:
+        type: string
+      v_flip:
+        type: boolean
+      width:
+        type: integer
+      width_expression:
+        type: string
+    type: object
+  config.ImageFilter:
+    properties:
+      args:
+        items:
+          type: string
+        type: array
+      image_parameters:
+        $ref: '#/definitions/config.GatewayStyle'
+      name:
+        type: string
+    type: object
+  config.ImagePadding:
+    properties:
+      bottom:
+        type: integer
+      left:
+        type: integer
+      right:
+        type: integer
+      top:
+        type: integer
+    type: object
+  management.settingsRequest:
+    properties:
+      default_source:
+        type: string
+      fetch_allowed_sources:
+        items:
+          type: string
+        type: array
+      revision:
+        type: integer
+    type: object
+  management.sourceRequest:
+    properties:
+      enabled:
+        type: boolean
+      label:
+        type: string
+      name:
+        type: string
+      revision:
+        type: integer
+      source_url:
+        type: string
+    type: object
+  management.styleRequest:
+    properties:
+      group:
+        type: string
+      label:
+        type: string
+      name:
+        type: string
+      parameters:
+        $ref: '#/definitions/config.GatewayStyle'
+      revision:
+        type: integer
+      source:
+        type: string
+    type: object
+  resp.JsonResponse:
+    properties:
+      code:
+        type: integer
+      data: {}
+      error: {}
+      msg:
+        type: string
+    type: object
+  timeutil.LocalTime:
+    properties:
+      time.Time:
+        type: string
+    type: object
+  user.UserResponse:
+    properties:
+      created_at:
+        $ref: '#/definitions/timeutil.LocalTime'
+      email:
+        type: string
+      id:
+        type: string
+      updated_at:
+        $ref: '#/definitions/timeutil.LocalTime'
+      username:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Image style management API.
+  title: imagor-style API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login request
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/resp.JsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.AuthResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      summary: User login
+      tags:
+      - auth
+  /management/catalog:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Get style catalog and gateway settings
+      tags:
+      - management
+  /management/preview:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: See docs/management.md for fields
+        in: body
+        name: body
+        required: true
+        schema:
+          additionalProperties:
+            type: string
+          type: object
+      produces:
+      - image/webp
+      - image/png
+      - image/jpeg
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Preview a saved draft or historical release
+      tags:
+      - management
+  /management/settings:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Default source and fetch_allowed_sources
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/management.settingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Set the default source and global remote fetch allowlist
+      tags:
+      - management
+  /management/sources:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Source settings
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/management.sourceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a reusable image source
+      tags:
+      - management
+  /management/sources/{source}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: source
+        in: path
+        name: source
+        required: true
+        type: string
+      - description: Catalog revision
+        in: body
+        name: body
+        required: true
+        schema:
+          additionalProperties:
+            type: integer
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete an unreferenced source
+      tags:
+      - management
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: source
+        in: path
+        name: source
+        required: true
+        type: string
+      - description: Source settings
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/management.sourceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Update source settings
+      tags:
+      - management
+  /management/status:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Get gateway connection status
+      tags:
+      - management
+  /management/styles:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Style draft; source and group are optional
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/management.styleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Create an independent style draft
+      tags:
+      - management
+  /management/styles/{style}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: style
+        in: path
+        name: style
+        required: true
+        type: string
+      - description: Catalog revision
+        in: body
+        name: body
+        required: true
+        schema:
+          additionalProperties:
+            type: integer
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete an unpublished style
+      tags:
+      - management
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: style
+        in: path
+        name: style
+        required: true
+        type: string
+      - description: Style draft
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/management.styleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Save style draft and metadata
+      tags:
+      - management
+  /management/styles/{style}/enabled:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: style
+        in: path
+        name: style
+        required: true
+        type: string
+      - description: revision and enabled
+        in: body
+        name: body
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Pause or resume a style immediately
+      tags:
+      - management
+  /management/styles/{style}/publish:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: style
+        in: path
+        name: style
+        required: true
+        type: string
+      - description: Catalog revision
+        in: body
+        name: body
+        required: true
+        schema:
+          additionalProperties:
+            type: integer
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Publish parameters and effective source as an immutable snapshot
+      tags:
+      - management
+  /management/styles/{style}/restore/{version}:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: style
+        in: path
+        name: style
+        required: true
+        type: string
+      - description: version
+        in: path
+        name: version
+        required: true
+        type: string
+      - description: Catalog revision
+        in: body
+        name: body
+        required: true
+        schema:
+          additionalProperties:
+            type: integer
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Restore a historical release into draft without affecting live requests
+      tags:
+      - management
+  /users/profile:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/resp.JsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/user.UserResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/resp.JsonResponse'
+      security:
+      - BearerAuth: []
+      summary: Get current user profile
+      tags:
+      - users
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

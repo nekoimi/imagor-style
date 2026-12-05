@@ -1,0 +1,19 @@
+# The Compose deployment passes secrets through environment variables.
+server:
+  host: "0.0.0.0"
+  port: "8080"
+  mode: release
+  console_dir: web/dist
+  shutdown_timeout: 30
+database:
+  driver: sqlite
+  path: /app/data/imagor-style.db
+  auto_migrate: true
+jwt:
+  expire_hours: 24
+gateway:
+  enabled: true
+  imagor_url: http://imagor:8000
+  source_base_url: http://app:8080
+  request_timeout: 30s
+  allow_private_sources: false

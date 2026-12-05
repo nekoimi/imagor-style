@@ -1,0 +1,28 @@
+gateway:
+  enabled: false
+server:
+  enabled: true
+  port: '8080'
+  mode: release
+  shutdown_timeout: 30
+  read_timeout: 2m
+  read_header_timeout: 10s
+  write_timeout: 2m
+  idle_timeout: 60s
+  allowed_origins:
+  - https://your-domain.com
+  - https://api.your-domain.com
+database:
+  host: ${DATABASE_HOST}
+  port: ${DATABASE_PORT}
+  user: ${DATABASE_USER}
+  password: ${DATABASE_PASSWORD}
+  dbname: ${DATABASE_NAME}
+  sslmode: require
+  max_open_conns: 50
+  max_idle_conns: 20
+  conn_max_lifetime: 60
+  connect_timeout: 10s
+jwt:
+  secret: ${JWT_SECRET}
+  expire_hours: 24

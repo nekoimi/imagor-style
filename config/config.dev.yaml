@@ -1,0 +1,32 @@
+gateway:
+  enabled: false
+server:
+  enabled: true
+  port: '8080'
+  mode: debug
+  timezone: Asia/Shanghai
+  shutdown_timeout: 10
+  read_timeout: 2m
+  read_header_timeout: 10s
+  write_timeout: 2m
+  idle_timeout: 60s
+database:
+  host: localhost
+  port: '5432'
+  user: postgres
+  password: postgres
+  dbname: imagor_style
+  sslmode: disable
+  max_open_conns: 25
+  max_idle_conns: 10
+  conn_max_lifetime: 30
+  connect_timeout: 10s
+jwt:
+  secret: change-me-in-production
+  expire_hours: 72
+snowflake:
+  node_id: 1
+rate_limit:
+  enabled: false
+  rps: 100
+  burst: 200

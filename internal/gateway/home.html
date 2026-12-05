@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="imagor-style 图片样式代理服务，通过稳定的 URL 提供缩放、裁剪、格式转换与水印处理。">
+  <title>imagor-style · 图片样式服务</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f8fafc;--panel:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--soft:#f1f5f9}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 system-ui,-apple-system,"Segoe UI",sans-serif;padding:56px 20px}main{max-width:800px;margin:auto}.brand{font-size:14px;font-weight:650;margin-bottom:30px;color:var(--muted)}header{margin-bottom:32px}h1{font-size:40px;line-height:1.2;letter-spacing:-.04em;margin:0 0 18px}p{margin:10px 0;color:var(--muted)}.intro{font-size:19px;color:var(--text)}.features{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.features span{border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--muted)}.card{border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:28px;margin:16px 0}h2{margin:0 0 10px;font-size:19px}h3{margin:0 0 6px;font-size:15px}.step{font:12px/1.5 monospace;color:var(--muted);margin-bottom:8px}code{font:13px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:16px;margin:16px 0}pre code{font-size:12px}.note{font-size:13px}ol{padding-left:22px;margin-bottom:0}li{margin:8px 0}footer{color:var(--muted);font-size:12px;margin:24px 0 0}@media(prefers-color-scheme:dark){:root{--bg:#0b1120;--panel:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#273449;--soft:#1e293b}}@media(max-width:480px){body{padding:32px 16px}.card{padding:22px}h1{font-size:32px}.intro{font-size:17px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">图片处理 · 稳定链接</div>
+  <header>
+    <h1>imagor-style</h1>
+    <p class="intro">为同一张原图，生成适合不同展示场景的图片。</p>
+    <p>基于 imagor 的图片样式代理服务，将缩放、裁剪、格式转换和水印组合成可复用样式。使用样式名称访问图片，规则更新后仍可沿用原来的链接。</p>
+    <div class="features"><span>缩放裁剪</span><span>格式转换</span><span>水印合成</span><span>样式复用</span></div>
+  </header>
+  <section class="card" aria-labelledby="path-title">
+    <div class="step">01 / 源站图片路径</div>
+    <h2 id="path-title">通过 style 选择处理样式</h2>
+    <p>在图片路径后添加样式名称。路径相对于该样式绑定的原图目录，不需要重新上传图片。</p>
+    <pre><code>/uploads/a.jpg?style=avatar
+/uploads/a.jpg?style=thumbnail</code></pre>
+    <p class="note">同一张图片可分别用于头像和列表缩略图。示例中的 avatar、thumbnail 需由服务提供方提前配置并发布。</p>
+  </section>
+  <section class="card" aria-labelledby="fetch-title">
+    <div class="step">02 / 完整原图 URL</div>
+    <h2 id="fetch-title">通过 fetch 使用已有图片地址</h2>
+    <p>已有完整 HTTP(S) 原图地址时，将它作为 url 参数传入。使用标准查询参数工具编码一次，避免原图中的签名参数被截断。</p>
+    <pre><code>const query = new URLSearchParams({
+  url: 'https://assets.example.com/uploads/a.jpg'
+})
+const src = `/fetch/avatar?${query}`</code></pre>
+    <p class="note">远程图片须位于服务允许的来源目录内；url 不接受 /uploads/a.jpg 这样的相对路径。</p>
+  </section>
+  <section class="card" aria-labelledby="usage-title">
+    <h2 id="usage-title">接入说明</h2>
+    <ol>
+      <li>向服务提供方确认可用样式、源站目录和允许的远程来源。</li>
+      <li>按展示场景选择样式，将生成的地址用于图片组件的 src。</li>
+      <li>尺寸和效果由已发布样式统一定义，无需额外拼接 w、h 或发布版本号。</li>
+    </ol>
+    <p class="note">本服务不存储上传文件，原图继续保存在现有源站。图片可用性取决于原图、样式状态和处理服务。</p>
+  </section>
+  <footer>imagor-style · 基于 URL 的图片样式服务</footer>
+</main>
+</body>
+</html>

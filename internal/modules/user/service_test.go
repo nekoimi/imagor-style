@@ -1,0 +1,70 @@
+package user
+
+import (
+	"context"
+	"testing"
+
+	"gorm.io/gorm"
+
+	userdomain "github.com/nekoimi/imagor-style/internal/domain/user"
+	"github.com/nekoimi/imagor-style/internal/pkg/errcode"
+	"github.com/nekoimi/imagor-style/internal/pkg/idgen"
+	"github.com/nekoimi/imagor-style/internal/repository"
+)
+
+type stubUserRepo struct {
+	user *userdomain.User
+	err  error
+}
+
+func (s *stubUserRepo) Create(ctx context.Context, user *userdomain.User) error { return nil }
+
+func (s *stubUserRepo) FindByID(ctx context.Context, id int64) (*userdomain.User, error) {
+	if s.err != nil {
+		return nil, s.err
+	}
+	return s.user, nil
+}
+
+func (s *stubUserRepo) FindByEmail(ctx context.Context, email string) (*userdomain.User, error) {
+	return nil, gorm.ErrRecordNotFound
+}
+
+func (s *stubUserRepo) FindByUsername(ctx context.Context, username string) (*userdomain.User, error) {
+	return nil, gorm.ErrRecordNotFound
+}
+
+func (s *stubUserRepo) WithTx(tx *gorm.DB) repository.UserRepository { return s }
+
+func TestUserService_GetProfile_IDAsString(t *testing.T) {
+	t.Parallel()
+
+	id := int64(1234567890123456789)
+	repo := &stubUserRepo{
+		user: &userdomain.User{
+			ID:       id,
+			Username: "u",
+			Email:    "e@e.com",
+		},
+	}
+	svc := NewService(repo)
+
+	got, err := svc.GetProfile(context.Background(), idgen.FormatID(id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != "1234567890123456789" {
+		t.Fatalf("ID = %q, want decimal string", got.ID)
+	}
+}
+
+func TestUserService_GetProfile_InvalidIDUnauthorized(t *testing.T) {
+	t.Parallel()
+
+	svc := NewService(&stubUserRepo{user: &userdomain.User{}})
+	_, err := svc.GetProfile(context.Background(), "not-a-number")
+	app, ok := err.(*errcode.AppError)
+	if !ok || app.Code != errcode.Unauthorized {
+		t.Fatalf("err = %v, want AppError Unauthorized", err)
+	}
+}

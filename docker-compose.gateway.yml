@@ -1,0 +1,24 @@
+services:
+  gateway:
+    build:
+      context: .
+    command: ["gateway", "--config", "config/config.gateway.yaml"]
+    ports:
+      - "8080:8080"
+    environment:
+      IMAGOR_URL: "http://imagor:8000"
+      IMAGOR_SECRET: "${IMAGOR_SECRET:?Set IMAGOR_SECRET in .env or your shell}"
+      GATEWAY_SOURCE_BASE_URL: "http://gateway:8080"
+    depends_on:
+      - imagor
+
+  imagor:
+    image: shumc/imagor:latest
+    environment:
+      IMAGOR_SECRET: "${IMAGOR_SECRET:?Set IMAGOR_SECRET in .env or your shell}"
+      IMAGOR_SIGNER_TYPE: sha256
+      # imagor only loads originals through the gateway's signed source relay.
+      HTTP_LOADER_ALLOWED_SOURCES: "gateway:8080"
+      HTTP_LOADER_MAX_ALLOWED_SIZE: "33554432"
+      IMAGOR_REQUEST_TIMEOUT: 25s
+      IMAGOR_LOAD_TIMEOUT: 15s

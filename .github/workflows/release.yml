@@ -1,0 +1,98 @@
+name: Publish Docker image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# Serialize publications so an older run cannot overwrite a newer latest tag.
+concurrency:
+  group: ghcr-publish-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+      tag: ${{ steps.image.outputs.tag }}
+      created: ${{ steps.image.outputs.created }}
+    steps:
+      - name: Generate image names and version
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          tag="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:7}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          {
+            echo "image=${image}"
+            echo "tag=${tag}"
+            echo "created=${created}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo '## Docker image'
+            echo
+            echo "Version: \`${tag}\` (UTC timestamp, commit, run ID, attempt)."
+            echo
+            echo 'The image includes the Go backend and /console frontend, with this version and the `latest` tag.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish app with console
+    needs: metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          target: app
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ needs.metadata.outputs.image }}:${{ needs.metadata.outputs.tag }}
+            ${{ needs.metadata.outputs.image }}:latest
+          build-args: |
+            VERSION=${{ needs.metadata.outputs.tag }}
+            COMMIT=${{ github.sha }}
+            BUILD_TIME=${{ needs.metadata.outputs.created }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ needs.metadata.outputs.tag }}
+            org.opencontainers.image.created=${{ needs.metadata.outputs.created }}
+          cache-from: type=gha,scope=publish-app
+          cache-to: type=gha,mode=max,scope=publish-app
+
+      - name: Report published image
+        env:
+          IMAGE: ${{ needs.metadata.outputs.image }}
+          VERSION: ${{ needs.metadata.outputs.tag }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        shell: bash
+        run: |
+          {
+            echo '## Published image'
+            echo
+            echo "- \`${IMAGE}:${VERSION}\`"
+            echo "- \`${IMAGE}:latest\`"
+            echo "- Digest: \`${DIGEST}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

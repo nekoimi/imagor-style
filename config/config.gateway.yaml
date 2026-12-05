@@ -1,0 +1,36 @@
+# Standalone gateway: no PostgreSQL, Redis or file storage required.
+server:
+  port: "8080"
+  mode: debug
+
+gateway:
+  enabled: true
+  imagor_url: "http://localhost:8000"
+  # Override in production with IMAGOR_SECRET (same key on imagor).
+  imagor_secret: "local-development-only"
+  # Address imagor uses to reach this service, not the public CDN hostname.
+  source_base_url: "http://host.docker.internal:8080"
+  # Optional original passthrough for requests without ?style=...
+  default_source_url: ""
+  request_timeout: 30s
+  allow_private_sources: false
+  # Global allowlist for every /fetch/{style} request.
+  fetch_allowed_sources:
+    - "https://raw.githubusercontent.com/cshum/imagor/master/testdata/"
+  styles:
+    thumbnail:
+      v1:
+        source_url: "https://raw.githubusercontent.com/cshum/imagor/master/testdata/"
+        width: 300
+        height: 300
+        fit: contain
+        quality: 80
+        format: webp
+      v2:
+        source_url: "https://raw.githubusercontent.com/cshum/imagor/master/testdata/"
+        width: 400
+        height: 400
+        fit: cover
+        position: top
+        quality: 85
+        format: webp

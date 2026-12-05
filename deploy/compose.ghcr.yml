@@ -1,0 +1,4 @@
+# Use with docker-compose.deploy.yml and up --no-build after pulling the app image.
+services:
+  app:
+    image: "${GHCR_IMAGE:-ghcr.io/nekoimi/imagor-style}:${IMAGE_TAG:-latest}"
