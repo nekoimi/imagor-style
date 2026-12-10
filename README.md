@@ -59,7 +59,9 @@ Windows 使用 PowerShell：
 
 ### 使用 GHCR 发布镜像
 
-已有发布镜像时，可跳过服务器上的源码构建。在项目目录初始化设置后拉取并启动：
+Linux 服务器可直接使用独立的 [`docker-compose.linux.yml`](docker-compose.linux.yml)，只需复制这份配置并生成 `.env.deploy`，不需要上传源码。初始化、启动、更新和备份命令见 [Linux Compose 部署](docs/deployment.md#linux-服务器直接使用-compose发布镜像)。
+
+已有发布镜像时，也可在完整项目目录初始化设置后拉取并启动：
 
 ```bash
 bash scripts/deploy.sh init

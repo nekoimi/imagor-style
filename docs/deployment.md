@@ -6,7 +6,79 @@ imagor-style 只需一个应用容器：Go 服务同时提供 `/console/` 静态
 
 图片转换由独立的 imagor 执行。默认 Compose 启动 `app` 与 `imagor` 两个容器；如果已有 imagor 服务，可只部署一个 imagor-style 容器并连接它。
 
-## 首次部署
+## Linux 服务器直接使用 Compose（发布镜像）
+
+仓库根目录的 `docker-compose.linux.yml` 是可独立使用的镜像部署配置，无 `build`，不需要服务器上的源码、Go 或 Node.js。只启动 `app`（控制台、API、图片网关、SQLite）和 `imagor`，仅向宿主机暴露应用端口。备份工具只在显式运行时启动。
+
+前提：Docker Engine、支持 `--wait` 的 Docker Compose v2、已发布且服务器有权限拉取的 GHCR 应用镜像。当前仓库发布工作流仅构建 `linux/amd64`；ARM64 服务器需先自行构建对应架构镜像，再设置 `GHCR_IMAGE` 和 `IMAGE_TAG`。
+
+在服务器创建部署目录，例如 `/opt/imagor-style`，将仓库根目录的 `docker-compose.linux.yml` 放入其中，进入该目录执行以下初始化命令。需要已安装 `openssl`；已有 `.env.deploy` 时直接保留它，不要重新生成密钥。
+
+```bash
+# 仅首次运行；noclobber 防止覆盖已有设置。
+(
+  set -eu
+  umask 077
+  set -o noclobber
+  jwt_secret="$(openssl rand -hex 32)"
+  imagor_secret="$(openssl rand -hex 32)"
+  printf 'JWT_SECRET=%s\nIMAGOR_SECRET=%s\nBIND_ADDRESS=0.0.0.0\nCONSOLE_PORT=8080\nGATEWAY_PUBLIC_URL=\n' \
+    "$jwt_secret" "$imagor_secret" > .env.deploy
+)
+```
+
+按需编辑 `.env.deploy`：`CONSOLE_PORT` 是宿主端口；`GATEWAY_PUBLIC_URL` 可填外部图片域名，例如 `https://img.example.com`，留空时使用当前页面同域地址。宿主机运行反向代理时可设置 `BIND_ADDRESS=127.0.0.1`。完整变量说明见下文，固定发布版本可追加 `IMAGE_TAG=实际发布标签`，默认 `latest`。
+
+```bash
+# 校验不输出密钥，再拉取镜像并等待服务就绪。
+docker compose --env-file .env.deploy -f docker-compose.linux.yml config --quiet
+docker compose --env-file .env.deploy -f docker-compose.linux.yml pull app imagor
+docker compose --env-file .env.deploy -f docker-compose.linux.yml up -d --wait --wait-timeout 180
+
+# 查看首次初始化的 admin 随机密码并妥善保存。
+docker compose --env-file .env.deploy -f docker-compose.linux.yml logs app
+```
+
+访问 `http://服务器IP:8080/console/`，使用 `admin` 和日志中的初始密码登录。放行对应宿主端口，或按下文配置域名和 HTTPS。私有 GHCR 包需先登录，见 [GHCR 权限](publishing.md#ghcr-权限)。
+
+日常运维可在当前 Bash 中定义一个函数，确保始终使用这份配置：
+
+```bash
+dc() { docker compose --env-file .env.deploy -f docker-compose.linux.yml "$@"; }
+dc ps
+dc logs --tail 100 -f app
+# 更新前完成备份；固定版本时先修改 .env.deploy 中的 IMAGE_TAG。
+dc pull app imagor
+dc up -d --wait --wait-timeout 180
+dc stop  # 停止服务；再次执行 up 启动。
+```
+
+数据卷沿用 `imagor-style-console_app-data`，重建和更新容器会保留数据库。不要执行 `down -v`。此配置与原部署使用相同项目名及卷，已有实例应在原目录切换配置，避免在同一台服务器重复启动同名项目。
+
+仅复制 Compose 的部署可使用以下停写备份，函数 `dc` 同上。该操作先拉取工具，再停止 app；即使打包失败也会尝试重新启动 app，成功时才报告备份完成。
+
+```bash
+(
+  set -eu
+  umask 077
+  mkdir -p backups
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+  dc pull backup
+  dc stop app
+  trap 'dc start --wait --wait-timeout 90 app' EXIT
+  dc run --rm --no-deps \
+    -e "BACKUP_FILE=catalog-$stamp.tar.gz" \
+    -e "BACKUP_UID=$(id -u)" -e "BACKUP_GID=$(id -g)" backup
+  cp .env.deploy "backups/settings-$stamp.env"
+  dc start --wait --wait-timeout 90 app
+  trap - EXIT
+  echo "Backup saved: backups/catalog-$stamp.tar.gz and backups/settings-$stamp.env"
+)
+```
+
+此备份流程用于当前正在运行的实例；完成后将数据库归档和包含密钥的设置文件作为一组保存到服务器之外。完整源码目录中也可继续使用下文的 `bash scripts/deploy.sh backup`，两种 Compose 共用相同卷和密钥；`deploy.sh up/update` 仍会从源码构建，请使用上面的 `dc` 命令更新镜像部署。
+
+## 首次部署（从源码构建）
 
 安装 Docker Engine / Docker Desktop 与支持 `up --wait`、`start --wait` 的近期 Compose。宿主机不需要 Go、Node.js 或 PostgreSQL。
 
