@@ -22,7 +22,8 @@ Go 程序通过 `--config` 选择 YAML，并读取进程环境变量覆盖配置
 | ------------------------- | ------------------------------- | -------------------------------------------------------------- |
 | `enabled`                 | `GATEWAY_ENABLED`               | 是否启用图片网关                                               |
 | `imagor_url`              | `IMAGOR_URL`                    | Go 访问 imagor 的地址                                          |
-| `imagor_secret`           | `IMAGOR_SECRET`                 | 网关与 imagor 共用的签名密钥                                   |
+| `imagor_secret`           | `IMAGOR_SECRET`                 | 必填，签名内部 `/_source/`；默认签名模式下也与 imagor 共用       |
+| `imagor_unsafe`           | `GATEWAY_IMAGOR_UNSAFE`         | 布尔值，默认 `false`；为 `true` 时向已有 unsafe imagor 发送 `/unsafe/` 请求 |
 | `source_base_url`         | `GATEWAY_SOURCE_BASE_URL`       | imagor 回连 Go 内部签名回源接口的地址                          |
 | `public_url`              | `GATEWAY_PUBLIC_URL`            | 控制台复制图片链接时使用的公开根地址；留空使用控制台同域根路径 |
 | `request_timeout`         | `GATEWAY_REQUEST_TIMEOUT`       | 回源 / 处理请求超时，默认 `30s`，最大 `2m`                     |
@@ -37,7 +38,15 @@ source_base_url = http://app:8080
 public_url      = https://img.example.com
 ```
 
-imagor 设置相同 `IMAGOR_SECRET`、`IMAGOR_SIGNER_TYPE=sha256`，并允许其 HTTP loader 访问 `source_base_url` 的主机和端口。
+默认签名模式（`imagor_unsafe: false`）下，imagor 设置相同 `IMAGOR_SECRET` 和 `IMAGOR_SIGNER_TYPE=sha256`。
+
+复用已有 `IMAGOR_UNSAFE=true` 处理器时，将 `IMAGOR_URL` 指向该服务，并设置 `gateway.imagor_unsafe: true` 或 `GATEWAY_IMAGOR_UNSAFE=true`。已有处理器的密钥和 sha256 设置均无需修改；该开关只改变应用发往处理器的 URL 签名方式，不配置或新建处理器。应用的 `IMAGOR_SECRET` 仍必填，用于签名 `/_source/` 回源地址，可以独立于该处理器的密钥。
+
+新开关默认关闭，未配置时继续生成原有 HMAC-SHA256 签名请求，不影响现有签名部署。开启后仅将处理器请求前缀替换为 `/unsafe/`，处理参数、URL 编码、过滤器、嵌套图片和 imagor 基础路径沿用同一套逻辑。控制台鉴权、源站限制、远程来源白名单和 `/_source/` 验签继续生效。
+
+Imagor 的 `IMAGOR_UNSAFE=true` 只允许 `/unsafe/` 请求免签，普通签名路径仍会校验签名；因此只在处理器开启 unsafe、而应用未开启此开关时，仍可能因密钥或签名算法不匹配而失败。
+
+两种模式下，`GATEWAY_SOURCE_BASE_URL` 都必须能从 imagor 访问并保留 `/_source/` 路径，HTTP loader 也必须允许访问该主机和端口。Compose 显式透传 `IMAGOR_URL`、`GATEWAY_SOURCE_BASE_URL` 和 `GATEWAY_IMAGOR_UNSAFE`；只启动 app 或 gateway 的命令见 [已有 imagor 部署](deployment.md#已有-imagor-时仅部署应用容器) 和 [独立网关](gateway.md#复用已有-unsafe-imagor)。
 
 在线管理模式下，源站、白名单和样式由数据库管理；`gateway.styles`、`fetch_allowed_sources` 和 `default_source_url` 仅在首次创建 catalog 时导入。之后修改 YAML 不会覆盖在线配置。运行地址、签名密钥和超时仍由启动配置管理。
 
@@ -78,7 +87,7 @@ imagor 设置相同 `IMAGOR_SECRET`、`IMAGOR_SIGNER_TYPE=sha256`，并允许其
 
 `server.host`、`server.mode`、`server.allowed_origins`、`jwt.expire_hours` 和连接池参数可直接在 YAML 设置。`allowed_origins` 为空时不限制 Origin；如果配置列表，需包含实际管理页面 Origin（协议、域名和端口）。同源前端仍通过 `/v1` 反向代理访问 API。
 
-修改 `JWT_SECRET` 会使已有登录令牌失效；修改 `IMAGOR_SECRET` 必须同时更新 imagor，并会改变内部签名 URL。部署脚本不会在更新时自动轮换这两个密钥。
+修改 `JWT_SECRET` 会使已有登录令牌失效；修改应用的 `IMAGOR_SECRET` 会改变内部签名 URL，在默认签名模式下还必须同时更新 imagor 的密钥。unsafe 模式无需同步处理器密钥。部署脚本不会在更新时自动轮换这两个应用密钥。
 
 ## 在线配置与修订
 

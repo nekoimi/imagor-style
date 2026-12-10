@@ -14,6 +14,9 @@ jwt:
 gateway:
   enabled: true
   imagor_url: http://imagor:8000
+  # IMAGOR_SECRET is required for signed /_source/ URLs in both modes.
+  # Override with GATEWAY_IMAGOR_UNSAFE=true for an existing unsafe imagor.
+  imagor_unsafe: false
   source_base_url: http://app:8080
   request_timeout: 30s
   allow_private_sources: false

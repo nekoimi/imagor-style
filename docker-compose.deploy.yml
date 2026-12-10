@@ -21,6 +21,9 @@ services:
     environment:
       JWT_SECRET: "${JWT_SECRET:?Run scripts/deploy.sh init or scripts/deploy.ps1 init first}"
       IMAGOR_SECRET: "${IMAGOR_SECRET:?Deployment imagor secret is required}"
+      IMAGOR_URL: "${IMAGOR_URL:-http://imagor:8000}"
+      GATEWAY_IMAGOR_UNSAFE: "${GATEWAY_IMAGOR_UNSAFE:-false}"
+      GATEWAY_SOURCE_BASE_URL: "${GATEWAY_SOURCE_BASE_URL:-http://app:8080}"
       GATEWAY_PUBLIC_URL: "${GATEWAY_PUBLIC_URL:-}"
       GATEWAY_ALLOW_PRIVATE_SOURCES: "${GATEWAY_ALLOW_PRIVATE_SOURCES:-false}"
       TZ: Asia/Shanghai

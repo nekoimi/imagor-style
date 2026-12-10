@@ -6,9 +6,10 @@ services:
     ports:
       - "8080:8080"
     environment:
-      IMAGOR_URL: "http://imagor:8000"
+      IMAGOR_URL: "${IMAGOR_URL:-http://imagor:8000}"
       IMAGOR_SECRET: "${IMAGOR_SECRET:?Set IMAGOR_SECRET in .env or your shell}"
-      GATEWAY_SOURCE_BASE_URL: "http://gateway:8080"
+      GATEWAY_IMAGOR_UNSAFE: "${GATEWAY_IMAGOR_UNSAFE:-false}"
+      GATEWAY_SOURCE_BASE_URL: "${GATEWAY_SOURCE_BASE_URL:-http://gateway:8080}"
     depends_on:
       - imagor
 

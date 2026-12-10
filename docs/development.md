@@ -52,7 +52,7 @@ Vite 将 `/v1`、`/health`、`/ready` 和 `/swagger` 转发到本机 8080。Swag
 
 保存和发布管理配置不要求 imagor 正在运行；图片转换、图片预览及元数据需要它。
 
-Docker Desktop 示例，`IMAGOR_SECRET` 必须与本地配置一致：
+默认签名模式（`gateway.imagor_unsafe: false`）的 Docker Desktop 示例，`IMAGOR_SECRET` 必须与本地配置一致，处理器使用 sha256：
 
 ```bash
 docker run --rm --name imagor-style-dev-imagor \
@@ -67,7 +67,11 @@ docker run --rm --name imagor-style-dev-imagor \
 
 imagor 通过 `http://host.docker.internal:8080` 回连本地网关。本地配置默认绑定 `127.0.0.1`；若 Docker 无法回连，将 `server.host` 调整为 `0.0.0.0` 并检查防火墙。Linux Docker 还需 `--add-host=host.docker.internal:host-gateway`。同机直接运行 imagor 时，可将 `source_base_url` 改成 `http://127.0.0.1:8080`。
 
-不想处理跨宿主机网络时，使用 [完整 Compose 部署](deployment.md)，应用与 imagor 两个服务通过内部网络通信。
+已有 `IMAGOR_UNSAFE=true` 处理器时，无需再启动上面的容器。将本地 `gateway.imagor_url`（或 `IMAGOR_URL`）指向该服务，并设 `gateway.imagor_unsafe: true`（或 `GATEWAY_IMAGOR_UNSAFE=true`）。无需改动已有处理器的密钥或 sha256 设置；应用仍必须设置 `IMAGOR_SECRET` / `gateway.imagor_secret` 用于签名 `/_source/`。`GATEWAY_SOURCE_BASE_URL` / `source_base_url` 必须是该处理器实际能访问并允许回源的应用地址。
+
+Go 命令不自动加载 `.env`；通过进程环境变量或本地 YAML 提供上述设置。使用 Compose 复用已有处理器时，只启动应用且加 `--no-deps`，可复制命令见 [仅部署应用](deployment.md#已有-imagor-时仅部署应用容器) 或 [独立 gateway](gateway.md#复用已有-unsafe-imagor)。
+
+不想处理跨宿主机网络时，使用 [完整 Compose 部署](deployment.md)，默认启动的应用与 imagor 两个服务通过内部网络通信。
 
 ## PostgreSQL
 
@@ -79,7 +83,7 @@ go run ./cmd/migrate --config config/config.dev.yaml up
 go run ./cmd/server --config config/config.dev.yaml
 ```
 
-`config.dev.yaml` 的图片网关默认关闭。若需管理发布与图片代理，请在自己的配置中启用 `gateway` 并设置 imagor 地址、共用密钥和内部回源地址。
+`config.dev.yaml` 的图片网关默认关闭。若需管理发布与图片代理，请在自己的配置中启用 `gateway`，设置 imagor 地址、应用签名密钥和内部回源地址；默认签名模式需与处理器共用密钥，已有 unsafe 服务则按上节启用 `imagor_unsafe`。
 
 SQLite 使用 `database.auto_migrate: true` 初始化结构；`cmd/migrate` 用于 PostgreSQL。容器入口的 `AUTO_MIGRATE=true` 也是运行 PostgreSQL 迁移，不用于 SQLite 部署。
 

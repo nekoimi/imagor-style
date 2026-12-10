@@ -31,7 +31,7 @@ IMAGOR_SECRET=replace-with-your-random-secret
 docker compose -f docker-compose.gateway.yml up --build -d
 ```
 
-Compose 启动 gateway 和 imagor。imagor 仅在容器网络内可访问，不映射宿主机端口；两边使用同一密钥和 HMAC-SHA256 签名。示例采用 `shumc/imagor:latest`，实际部署可替换为验证过的固定版本。
+默认 Compose 启动 gateway 和 imagor，使用签名模式（`gateway.imagor_unsafe: false`）。imagor 仅在容器网络内可访问，不映射宿主机端口；该模式下两边使用同一密钥和 HMAC-SHA256 签名。示例采用 `shumc/imagor:latest`，实际部署可替换为验证过的固定版本。
 
 访问：
 
@@ -40,6 +40,27 @@ http://localhost:8080/gopher.png?style=thumbnail
 ```
 
 示例保存了两个内部发布版本：`v1` 等比缩放到 300×300 内，`v2` 按顶部裁剪到 400×400。公开地址自动选择最新的 `v2`，业务无需拼接版本。
+
+### 复用已有 unsafe imagor
+
+已有处理器启用了 `IMAGOR_UNSAFE=true` 时，在 `.env` 中设置以下变量，地址替换为实际可达地址：
+
+```dotenv
+IMAGOR_URL=https://imagor.internal.example.com
+GATEWAY_IMAGOR_UNSAFE=true
+IMAGOR_SECRET=replace-with-your-random-app-secret
+GATEWAY_SOURCE_BASE_URL=https://gateway.internal.example.com
+```
+
+`IMAGOR_URL` 指向已有 unsafe 服务；`GATEWAY_SOURCE_BASE_URL` 是该处理器可访问的网关地址，必须保留 `/_source/`。应用的 `IMAGOR_SECRET` 仍必填，用于内部回源签名；无需修改已有处理器的密钥或 sha256 设置。其 HTTP loader 必须能访问并允许该回源主机和端口。
+
+只构建并启动 gateway，显式跳过 `depends_on` 中的 imagor：
+
+```sh
+docker compose --env-file .env -f docker-compose.gateway.yml up --build -d --no-deps gateway
+```
+
+后续重建或更新也使用该命令；不指定服务或省略 `--no-deps` 会按默认 Compose 依赖启动 imagor。该开关只控制网关发往已有处理器的 `/unsafe/` 请求，不会替处理器启用 unsafe 模式。
 
 ### 本机 Go + Docker imagor
 
@@ -72,6 +93,7 @@ gateway:
   enabled: true
   imagor_url: "http://localhost:8000"
   imagor_secret: "local-development-only"
+  imagor_unsafe: false
   source_base_url: "http://host.docker.internal:8080"
   # 可选：不带 style 时直接返回该目录中的原图，不经过 imagor
   default_source_url: "https://assets.example.com/media/"
@@ -104,7 +126,8 @@ gateway:
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `imagor_url`            | Go 网关访问 imagor 的地址                                                                                                                  |
 | `source_base_url`       | imagor 访问 Go 网关的内部地址；不要指向会丢失内部路径的 CDN                                                                                |
-| `imagor_secret`         | 与 imagor 共用的签名密钥，imagor 需设置 `IMAGOR_SIGNER_TYPE=sha256`                                                                        |
+| `imagor_secret`         | 必填，用于签名 `/_source/`；默认签名模式下与 imagor 共用，处理器使用 `IMAGOR_SIGNER_TYPE=sha256`                                           |
+| `imagor_unsafe`         | 布尔值，默认 `false`；设为 `true` 时向已有 `IMAGOR_UNSAFE=true` 处理器发送 `/unsafe/` 请求，无需修改其密钥或 sha256 设置                   |
 | `default_source_url`    | 独立 YAML 模式的不带 style 请求使用的原图目录；省略则返回 404。在线模式仅在首次创建 catalog 时导入为初始默认源站，控制台不提供默认源站编辑 |
 | `source_url`            | 每个发布快照的 HTTP(S) 源站目录；省略时该快照仅支持 fetch，不允许凭据、query 或 fragment                                                   |
 | `fetch_allowed_sources` | `/fetch` 可访问的源站目录列表，精确匹配协议、域名和端口，并限制路径前缀；空列表禁用 fetch                                                  |
@@ -116,7 +139,7 @@ gateway:
 
 `source_url` 的末尾 `/` 可省略，始终按目录处理。`fetch_allowed_sources` 同样按目录边界匹配：`/images/` 不会匹配 `/images-other/`。样式内部版本使用 `v1`、`v2` 等正整数编号，网关按数字选择最大版本。每个版本保存独立的处理参数与原图目录，公开 URL 不含版本。路径整体是原图相对路径，样式全局唯一。独立 YAML 模式每个版本显式填写 `source_url`，留空表示只使用 fetch；在线模式通常在样式中选择源站，发布时固定实际目录。
 
-环境变量覆盖：`IMAGOR_URL`、`IMAGOR_SECRET`、`GATEWAY_SOURCE_BASE_URL`、`GATEWAY_PUBLIC_URL`、`GATEWAY_DEFAULT_SOURCE_URL`、`GATEWAY_ENABLED`、`GATEWAY_REQUEST_TIMEOUT`、`GATEWAY_ALLOW_PRIVATE_SOURCES`。Go 命令不会自动加载 `.env`；Compose 会将配置中声明的环境变量传入容器。详见 [配置参考](configuration.md)。
+环境变量覆盖：`IMAGOR_URL`、`IMAGOR_SECRET`、`GATEWAY_IMAGOR_UNSAFE`、`GATEWAY_SOURCE_BASE_URL`、`GATEWAY_PUBLIC_URL`、`GATEWAY_DEFAULT_SOURCE_URL`、`GATEWAY_ENABLED`、`GATEWAY_REQUEST_TIMEOUT`、`GATEWAY_ALLOW_PRIVATE_SOURCES`。Go 命令不会自动加载 `.env`；Compose 会将配置中声明的环境变量传入容器。详见 [配置参考](configuration.md)。
 
 在完整 API 服务中使用时，把 gateway 配置段复制到 `config.dev.yaml` 或自己的部署配置中并启用，`cmd/server` 会注册相同的图片入口；现有 `/v1`、健康检查等路由保留。
 

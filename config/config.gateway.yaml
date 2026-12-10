@@ -6,8 +6,11 @@ server:
 gateway:
   enabled: true
   imagor_url: "http://localhost:8000"
-  # Override in production with IMAGOR_SECRET (same key on imagor).
+  # Required for signed /_source/ URLs even when imagor_unsafe is true.
+  # In default signed mode, imagor uses the same key with sha256.
   imagor_secret: "local-development-only"
+  # Use /unsafe/ requests only when connecting to an existing unsafe imagor.
+  imagor_unsafe: false
   # Address imagor uses to reach this service, not the public CDN hostname.
   source_base_url: "http://host.docker.internal:8080"
   # Optional original passthrough for requests without ?style=...

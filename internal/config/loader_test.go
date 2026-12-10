@@ -32,6 +32,43 @@ func TestLoadEnvironmentOverrides(t *testing.T) {
 	}
 }
 
+func TestLoadImagorUnsafe(t *testing.T) {
+	for _, tt := range []struct {
+		name, yaml, env string
+		want            bool
+		invalid         bool
+	}{
+		{name: "default"},
+		{name: "yaml enabled", yaml: "gateway:\n  imagor_unsafe: true\n", want: true},
+		{name: "yaml disabled", yaml: "gateway:\n  imagor_unsafe: false\n"},
+		{name: "env enabled without yaml key", env: "true", want: true},
+		{name: "env enables yaml", yaml: "gateway:\n  imagor_unsafe: false\n", env: "true", want: true},
+		{name: "env disables yaml", yaml: "gateway:\n  imagor_unsafe: true\n", env: "false"},
+		{name: "invalid boolean", env: "invalid", invalid: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("GATEWAY_IMAGOR_UNSAFE", tt.env)
+			path := filepath.Join(t.TempDir(), "config.yaml")
+			if err := os.WriteFile(path, []byte("server:\n  enabled: false\n"+tt.yaml), 0600); err != nil {
+				t.Fatal(err)
+			}
+			cfg, err := LoadFor(path, ValidationRequirements{})
+			if tt.invalid {
+				if err == nil {
+					t.Fatal("invalid boolean accepted")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Gateway.ImagorUnsafe != tt.want {
+				t.Fatalf("imagor_unsafe = %v, want %v", cfg.Gateway.ImagorUnsafe, tt.want)
+			}
+		})
+	}
+}
+
 func TestLoadProjectConfigs(t *testing.T) {
 	t.Setenv("DATABASE_HOST", "postgres")
 	t.Setenv("DATABASE_PORT", "5432")

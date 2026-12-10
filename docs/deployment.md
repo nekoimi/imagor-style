@@ -130,7 +130,10 @@ Windows 将命令前缀换成 `./scripts/deploy.ps1`。
 | `BIND_ADDRESS`                  | `0.0.0.0`；仅允许宿主机上的外层代理访问时设为 `127.0.0.1`                              |
 | `GATEWAY_PUBLIC_URL`            | 留空时复制的图片链接使用当前页面同域根地址；独立图片域名可填 `https://img.example.com` |
 | `JWT_SECRET`                    | 自动生成，重启保留                                                                     |
-| `IMAGOR_SECRET`                 | 自动生成，网关与 imagor 共用                                                           |
+| `IMAGOR_SECRET`                 | 自动生成，必填，用于签名 `/_source/`；默认签名模式下与 imagor 共用                     |
+| `GATEWAY_IMAGOR_UNSAFE`         | 布尔值，默认 `false`；复用已有 `IMAGOR_UNSAFE=true` 处理器时设为 `true`                 |
+| `IMAGOR_URL`                    | `http://imagor:8000`；复用已有处理器时改为应用可访问的服务地址                          |
+| `GATEWAY_SOURCE_BASE_URL`       | `http://app:8080`；必须是处理器可访问且保留 `/_source/` 的应用地址                      |
 | `IMAGOR_IMAGE`                  | `shumc/imagor:1.10.6`；可换成带自定义字体或插件的镜像                                  |
 | `GATEWAY_ALLOW_PRIVATE_SOURCES` | `false`；确需可信内网原图时才设 `true`，来源目录与签名检查仍执行                       |
 
@@ -161,18 +164,43 @@ docker compose --env-file .env.deploy -f docker-compose.deploy.yml up --build -d
 
 ## 已有 imagor 时仅部署应用容器
 
-应用镜像已经包含控制台和后端。使用 Docker 部署时，先通过可信运维环境提供 `JWT_SECRET`、`IMAGOR_SECRET`、`IMAGOR_URL` 和 `GATEWAY_SOURCE_BASE_URL`，然后运行：
+应用镜像已经包含控制台和后端。`IMAGOR_URL` 是应用能访问的已有 imagor 地址；`GATEWAY_SOURCE_BASE_URL` 是该处理器能回连的应用地址，必须能访问 `/_source/`，不能指向屏蔽它的外层图片代理。两种模式都要求处理器 HTTP loader 允许该应用主机和端口。
+
+默认签名模式（`gateway.imagor_unsafe: false` / `GATEWAY_IMAGOR_UNSAFE=false`）要求 imagor 与应用使用相同 `IMAGOR_SECRET`，且处理器使用 `IMAGOR_SIGNER_TYPE=sha256`。如果已有处理器设置了 `IMAGOR_UNSAFE=true`，应用设置 `GATEWAY_IMAGOR_UNSAFE=true` 即可发送 `/unsafe/` 请求，无需修改已有处理器的密钥或 sha256 配置。应用的 `IMAGOR_SECRET` 仍必填，用于签名 `/_source/`，可使用独立随机密钥。
+
+使用 Linux 发布镜像 Compose 时，保留现有 `.env.deploy` 中的 `JWT_SECRET`、`IMAGOR_SECRET`，加入以下设置并替换实际地址：
+
+```dotenv
+IMAGOR_URL=https://imagor.internal.example.com
+GATEWAY_IMAGOR_UNSAFE=true
+GATEWAY_SOURCE_BASE_URL=https://app.internal.example.com
+```
+
+只拉取和启动 app，避免 `depends_on` 拉起另一个 imagor：
+
+```bash
+docker compose --env-file .env.deploy -f docker-compose.linux.yml pull app
+docker compose --env-file .env.deploy -f docker-compose.linux.yml up -d --no-deps --wait --wait-timeout 180 app
+```
+
+源码构建时使用：
+
+```bash
+docker compose --env-file .env.deploy -f docker-compose.deploy.yml up --build -d --no-deps --wait --wait-timeout 180 app
+```
+
+后续更新沿用上述指定 `app` 且带 `--no-deps` 的 Compose 命令。部署脚本和本指南的默认双服务命令仍会按依赖启动 imagor；复用已有服务时直接使用本节命令。独立 YAML gateway 的单服务命令见 [网关指南](gateway.md#复用已有-unsafe-imagor)。
+
+也可直接运行应用镜像。先通过可信运维环境提供 `JWT_SECRET`、`IMAGOR_SECRET`、`IMAGOR_URL`、`GATEWAY_SOURCE_BASE_URL`；已有 unsafe 处理器还需提供 `GATEWAY_IMAGOR_UNSAFE=true`，然后运行：
 
 ```bash
 docker run -d --name imagor-style --restart unless-stopped \
   -p 8080:8080 \
   -v imagor-style-data:/app/data \
   -e JWT_SECRET -e IMAGOR_SECRET \
-  -e IMAGOR_URL -e GATEWAY_SOURCE_BASE_URL \
+  -e IMAGOR_URL -e GATEWAY_SOURCE_BASE_URL -e GATEWAY_IMAGOR_UNSAFE \
   ghcr.io/nekoimi/imagor-style:latest
 ```
-
-`IMAGOR_URL` 是应用能访问的 imagor 地址；`GATEWAY_SOURCE_BASE_URL` 是 imagor 能回连的应用地址，必须能访问 `/_source/`，不能指向屏蔽它的外层图片代理。imagor 配置相同密钥、`IMAGOR_SIGNER_TYPE=sha256`，并允许 HTTP loader 访问该应用主机和端口。
 
 上例不启动 imagor，适用于已有可用处理器。镜像默认启动 SQLite 部署配置，控制台地址为 `http://服务器IP:8080/console/`，初始密码在 `docker logs imagor-style` 中查看。
 

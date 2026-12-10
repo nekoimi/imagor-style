@@ -19,6 +19,9 @@ func TestGatewayConfigValidation(t *testing.T) {
 		change func(*GatewayConfig)
 	}{
 		{"missing secret", func(c *GatewayConfig) { c.ImagorSecret = "" }},
+		{"unsafe still requires relay secret", func(c *GatewayConfig) { c.ImagorUnsafe = true; c.ImagorSecret = "" }},
+		{"unsafe rejects blank secret", func(c *GatewayConfig) { c.ImagorUnsafe = true; c.ImagorSecret = " \t\n" }},
+		{"unsafe rejects placeholder secret", func(c *GatewayConfig) { c.ImagorUnsafe = true; c.ImagorSecret = "change-me-in-production" }},
 		{"bad imagor", func(c *GatewayConfig) { c.ImagorURL = "file:///etc/passwd" }},
 		{"bad relay", func(c *GatewayConfig) { c.SourceBaseURL = "//gateway" }},
 		{"bad default source", func(c *GatewayConfig) { c.DefaultSourceURL = "file:///images" }},

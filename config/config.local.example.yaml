@@ -13,6 +13,9 @@ jwt:
 gateway:
   enabled: true
   imagor_url: "http://localhost:8000"
+  # Required for signed /_source/ URLs; shared with imagor in signed mode.
   imagor_secret: replace-with-your-imagor-secret
+  # Set true only for an existing imagor service with IMAGOR_UNSAFE=true.
+  imagor_unsafe: false
   source_base_url: "http://host.docker.internal:8080"
   public_url: "http://127.0.0.1:8080"

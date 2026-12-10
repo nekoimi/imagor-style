@@ -17,6 +17,7 @@ type GatewayConfig struct {
 	PreviewStyles       []string                              `mapstructure:"-"`
 	Enabled             bool                                  `mapstructure:"enabled"`
 	ImagorURL           string                                `mapstructure:"imagor_url"`
+	ImagorUnsafe        bool                                  `mapstructure:"imagor_unsafe"`
 	ImagorSecret        string                                `mapstructure:"imagor_secret"`
 	PublicURL           string                                `mapstructure:"public_url"`
 	SourceBaseURL       string                                `mapstructure:"source_base_url"`
@@ -90,6 +91,7 @@ func (g GatewayConfig) Validate() error {
 	if _, err := ParseGatewayURL(g.ImagorURL, false); err != nil {
 		return fmt.Errorf("gateway imagor_url: %w", err)
 	}
+	// The signed /_source/ relay requires this secret even when imagor accepts unsafe requests.
 	if isPlaceholder(g.ImagorSecret) {
 		return fmt.Errorf("gateway imagor_secret is required")
 	}

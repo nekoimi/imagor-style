@@ -20,6 +20,9 @@ services:
     environment:
       JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env.deploy}"
       IMAGOR_SECRET: "${IMAGOR_SECRET:?Set IMAGOR_SECRET in .env.deploy}"
+      IMAGOR_URL: "${IMAGOR_URL:-http://imagor:8000}"
+      GATEWAY_IMAGOR_UNSAFE: "${GATEWAY_IMAGOR_UNSAFE:-false}"
+      GATEWAY_SOURCE_BASE_URL: "${GATEWAY_SOURCE_BASE_URL:-http://app:8080}"
       GATEWAY_PUBLIC_URL: "${GATEWAY_PUBLIC_URL:-}"
       GATEWAY_ALLOW_PRIVATE_SOURCES: "${GATEWAY_ALLOW_PRIVATE_SOURCES:-false}"
       TZ: Asia/Shanghai

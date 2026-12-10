@@ -1,4 +1,4 @@
-// Package gateway resolves public style URLs into signed imagor requests.
+// Package gateway resolves public style URLs into imagor requests.
 package gateway
 
 import (
@@ -36,6 +36,7 @@ type Gateway struct {
 	allowed        []*url.URL
 	defaultSource  *url.URL
 	imagor         *url.URL
+	imagorUnsafe   bool
 	secret         []byte
 	timeout        time.Duration
 	proxy          *httputil.ReverseProxy
@@ -68,7 +69,7 @@ func New(cfg config.GatewayConfig) (*Gateway, error) {
 	if err != nil {
 		return nil, err
 	}
-	g := &Gateway{styles: map[string]publishedStyle{}, imagor: imagor, secret: []byte(cfg.ImagorSecret), timeout: cfg.RequestTimeout}
+	g := &Gateway{styles: map[string]publishedStyle{}, imagor: imagor, imagorUnsafe: cfg.ImagorUnsafe, secret: []byte(cfg.ImagorSecret), timeout: cfg.RequestTimeout}
 	g.sourceBase, _ = config.ParseGatewayURL(cfg.SourceBaseURL, false)
 	g.sourceClient = newSourceClient(cfg)
 	g.preview, g.previewSources = cfg.Preview, append([]string(nil), cfg.PreviewSourceURLs...)
@@ -274,14 +275,17 @@ func allowedSource(u *url.URL, allowed []*url.URL) bool {
 
 func (g *Gateway) target(style config.GatewayStyle, source string) *url.URL {
 	path := g.processingPath(style, source)
-	signer := hmac.New(sha256.New, g.secret)
-	_, _ = signer.Write([]byte(path))
-	signature := base64.URLEncoding.EncodeToString(signer.Sum(nil))
+	prefix := "unsafe"
+	if !g.imagorUnsafe {
+		signer := hmac.New(sha256.New, g.secret)
+		_, _ = signer.Write([]byte(path))
+		prefix = base64.URLEncoding.EncodeToString(signer.Sum(nil))
+	}
 	target := *g.imagor
-	target.Path, _ = url.PathUnescape(strings.TrimSuffix(g.imagor.EscapedPath(), "/") + "/" + signature + "/" + path)
-	// imagor verifies the escaped request path. Keep its filter parentheses
-	// literal rather than making it depend on imagor's unescaping fallback.
-	target.RawPath = strings.TrimSuffix(g.imagor.EscapedPath(), "/") + "/" + signature + "/" + path
+	target.Path, _ = url.PathUnescape(strings.TrimSuffix(g.imagor.EscapedPath(), "/") + "/" + prefix + "/" + path)
+	// Preserve the escaped processing path in both modes. In signed mode imagor
+	// verifies these exact bytes, including literal filter parentheses.
+	target.RawPath = strings.TrimSuffix(g.imagor.EscapedPath(), "/") + "/" + prefix + "/" + path
 	return &target
 }
 

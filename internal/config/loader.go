@@ -24,6 +24,7 @@ func LoadFor(configPath string, requirements ValidationRequirements) (*Config, e
 		"database.sslmode": "DATABASE_SSLMODE",
 		"jwt.secret":       "JWT_SECRET", "server.timezone": "TZ", "snowflake.node_id": "SNOWFLAKE_NODE_ID",
 		"gateway.imagor_url": "IMAGOR_URL", "gateway.imagor_secret": "IMAGOR_SECRET",
+		"gateway.imagor_unsafe":   "GATEWAY_IMAGOR_UNSAFE",
 		"gateway.public_url":      "GATEWAY_PUBLIC_URL",
 		"gateway.source_base_url": "GATEWAY_SOURCE_BASE_URL", "gateway.default_source_url": "GATEWAY_DEFAULT_SOURCE_URL", "gateway.allow_private_sources": "GATEWAY_ALLOW_PRIVATE_SOURCES",
 		"gateway.enabled": "GATEWAY_ENABLED", "gateway.request_timeout": "GATEWAY_REQUEST_TIMEOUT",

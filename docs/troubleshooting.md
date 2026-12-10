@@ -100,12 +100,15 @@ app → imagor → app 内部签名回源接口 → 原图源站
 ```
 
 - `IMAGOR_URL` 必须能从 app 访问。
-- imagor 和 app 的 `IMAGOR_SECRET` 一致，imagor 使用 `IMAGOR_SIGNER_TYPE=sha256`。
+- 默认签名模式（`GATEWAY_IMAGOR_UNSAFE=false`）下，imagor 和 app 的 `IMAGOR_SECRET` 一致，imagor 使用 `IMAGOR_SIGNER_TYPE=sha256`。
+- 复用已有 `IMAGOR_UNSAFE=true` 服务时，确认 `IMAGOR_URL` 指向它并在应用设置 `GATEWAY_IMAGOR_UNSAFE=true`（YAML 为 `gateway.imagor_unsafe: true`）。无需修改已有处理器的密钥或 sha256 设置；app 的 `IMAGOR_SECRET` 仍必填，用于签名 `/_source/`。
 - `GATEWAY_SOURCE_BASE_URL` 必须能从 imagor 访问，不应指向屏蔽 `/_source/` 的公开图片入口。
 - imagor 的 `HTTP_LOADER_ALLOWED_SOURCES` 包含内部回源主机和端口。
 - 原图服务可访问，响应内容类型正确，单张原图不超过 32 MiB。
 
-完整部署已经设置内部地址。自定义网络部署时，容器内的 `localhost` 指向该容器自身。504 也可能来自业务源站响应慢或处理超时。
+默认完整部署已经设置内部地址。自定义网络部署时，容器内的 `localhost` 指向该容器自身；连接已有处理器时，`GATEWAY_SOURCE_BASE_URL` 必须从该处理器可达，不能继续使用仅默认 Compose 网络内有效的 `http://app:8080` 或 `http://gateway:8080`。504 也可能来自业务源站响应慢或处理超时。
+
+Compose 会显式透传 `GATEWAY_IMAGOR_UNSAFE`、`IMAGOR_URL` 和 `GATEWAY_SOURCE_BASE_URL`；Go 命令则不会自动加载 `.env`。已有处理器部署只启动 `app` / `gateway`，并添加 `--no-deps` 跳过默认 imagor 依赖，可复制命令见 [仅部署应用](deployment.md#已有-imagor-时仅部署应用容器) 和 [独立网关](gateway.md#复用已有-unsafe-imagor)。
 
 ## 某种格式、水印或检测不生效
 
